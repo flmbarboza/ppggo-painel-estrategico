@@ -1,17 +1,29 @@
 import { STORAGE_KEY } from "./constants";
+import { importWorkbook } from "./import-export";
 import { createSeed } from "./seed";
 import type { AppState } from "./types";
 
-export function loadState(): AppState {
-  if (typeof window === "undefined") return createSeed();
+export async function loadState(): Promise<AppState> {
+  const fallback = createSeed();
+  if (typeof window === "undefined") return fallback;
+
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createSeed();
-    const parsed = JSON.parse(raw) as AppState;
-    if (!parsed?.docentes || !parsed?.config) return createSeed();
-    return parsed;
+    if (raw) {
+      const parsed = JSON.parse(raw) as AppState;
+      if (parsed?.docentes && parsed?.config) return parsed;
+    }
   } catch {
-    return createSeed();
+    // ignora dados inválidos do localStorage e tenta fallback de arquivo estático
+  }
+
+  try {
+    const res = await fetch("/data/painel.xlsx");
+    if (!res.ok) return fallback;
+    const buffer = await res.arrayBuffer();
+    return importWorkbook(buffer, fallback);
+  } catch {
+    return fallback;
   }
 }
 

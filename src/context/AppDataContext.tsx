@@ -25,7 +25,9 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const [state, setStateInternal] = useState<AppState | null>(null);
 
   useEffect(() => {
-    setStateInternal(loadState());
+    void (async () => {
+      setStateInternal(await loadState());
+    })();
   }, []);
 
   useEffect(() => {
