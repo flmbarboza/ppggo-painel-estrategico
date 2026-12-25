@@ -11,6 +11,13 @@ function pontos(classificacao: keyof typeof PONTOS_QUALIS) {
   return PONTOS_QUALIS[classificacao];
 }
 
+function mediana(nums: number[]) {
+  const vals = nums.filter((n) => n > 0).sort((a, b) => a - b);
+  if (!vals.length) return 0;
+  const meio = Math.floor(vals.length / 2);
+  return vals.length % 2 ? vals[meio] : (vals[meio - 1] + vals[meio]) / 2;
+}
+
 function escalaMeta(valor: number, meta: number) {
   if (meta <= 0) return 0;
   return clamp((valor / meta) * 100);
@@ -115,10 +122,16 @@ export function calcularScore(state: AppState): ProgramaScore {
       infracoesDp * 6,
   );
 
-  const hScopus = media(permanentes.map((d) => d.hIndexScopus));
-  const hSpell = media(permanentes.map((d) => d.hSpell));
+  const projetosInternacionais = state.projetos.filter((p) => p.internacional).length;
   const item31 = clamp(
-    escalaMeta(hScopus, 12) * 0.5 + escalaMeta(hSpell, 10) * 0.35 + a.visibilidade * 0.15,
+    a.visibilidade * 0.7 + Math.min(100, projetosInternacionais * 25) * 0.3,
+  );
+
+  const casosOk = state.casosImpacto.filter(
+    (c) => c.titulo.trim() && c.descricao.trim().length > 80,
+  ).length;
+  const item32 = clamp(
+    a.inovacao * 0.6 + Math.min(100, casosOk * 25) * 0.4,
   );
 
   const top10 = [...state.producoes]
@@ -126,25 +139,22 @@ export function calcularScore(state: AppState): ProgramaScore {
     .slice(0, 10);
   const mediaTop10 = media(top10.map((p) => pontos(p.classificacao)));
   const marcados = state.producoes.filter((p) => p.entreMelhores10).length;
-  const item32 = clamp(
-    escalaMeta(mediaTop10, 90) * 0.5 +
-      Math.min(100, marcados * 10) * 0.25 +
-      a.inovacao * 0.25,
-  );
-
-  const casosOk = state.casosImpacto.filter(
-    (c) => c.titulo.trim() && c.descricao.trim().length > 80,
-  ).length;
+  const hScopus = mediana(permanentes.map((d) => d.hIndexScopus));
+  const hSpell = mediana(permanentes.map((d) => d.hSpell));
   const pctImpacto =
     permanentes.length === 0
       ? 0
       : (permanentes.filter((d) => d.acoesImpacto).length / permanentes.length) * 100;
-  const item33 = clamp(Math.min(2, casosOk) * 30 + escalaMeta(pctImpacto, 50) * 0.4);
+  // Qualificadores (10 produtos) 50% + indicadores (mediana H e NDP em impacto) 50%.
+  const item33 = clamp(
+    (escalaMeta(mediaTop10, 100) * 0.5 + Math.min(100, marcados * 10) * 0.5) * 0.5 +
+      (escalaMeta(hScopus, 12) * 0.35 + escalaMeta(hSpell, 10) * 0.25 + escalaMeta(pctImpacto, 50) * 0.4) * 0.5,
+  );
 
   const q1itens: ItemScore[] = [
     {
       codigo: "1.1",
-      nome: "Identidade, infraestrutura e captação (Ind. 1.1.5)",
+      nome: "Articulação, coerência, adequação e infraestrutura",
       pesoNoQuesito: 60,
       valor: item11,
       detalhes: [
@@ -154,7 +164,7 @@ export function calcularScore(state: AppState): ProgramaScore {
     },
     {
       codigo: "1.2",
-      nome: "Autoavaliação e gestão participativa",
+      nome: "Autoavaliação do programa",
       pesoNoQuesito: 20,
       valor: item12,
       detalhes: [
@@ -164,7 +174,7 @@ export function calcularScore(state: AppState): ProgramaScore {
     },
     {
       codigo: "1.3",
-      nome: "Planejamento estratégico, PDI e equidade",
+      nome: "Planejamento estratégico do programa",
       pesoNoQuesito: 20,
       valor: item13,
       detalhes: [
@@ -219,32 +229,32 @@ export function calcularScore(state: AppState): ProgramaScore {
   const q3itens: ItemScore[] = [
     {
       codigo: "3.1",
-      nome: "Visibilidade e métricas bibliométricas",
+      nome: "Inserção, visibilidade e popularização da ciência",
       pesoNoQuesito: 25,
       valor: item31,
       detalhes: [
-        `H-index Scopus médio do NDP: ${hScopus.toFixed(1)}`,
-        `H-SPELL médio do NDP: ${hSpell.toFixed(1)}`,
+        `Visibilidade (avaliação interna): ${a.visibilidade}`,
+        `Projetos internacionais cadastrados: ${projetosInternacionais}`,
       ],
     },
     {
       codigo: "3.2",
-      nome: "Inovação, transferência e 10 melhores produtos",
+      nome: "Inovação, transferência e compartilhamento de conhecimento",
       pesoNoQuesito: 25,
       valor: item32,
       detalhes: [
-        `Média Qualis/PTT dos 10 melhores: ${mediaTop10.toFixed(1)}`,
-        `Produtos marcados como destaque: ${marcados}/10`,
+        `Inovação (avaliação interna): ${a.inovacao}`,
+        `Casos de transferência/impacto documentados: ${casosOk}`,
       ],
     },
     {
       codigo: "3.3",
-      nome: "Impacto social/econômico e casos de impacto",
+      nome: "Impactos do programa para a sociedade",
       pesoNoQuesito: 50,
       valor: item33,
       detalhes: [
-        `Casos de impacto completos: ${casosOk}/2`,
-        `NDP engajado em ações de impacto: ${pctImpacto.toFixed(0)}% (meta ≥ 50%)`,
+        `10 produtos de maior impacto: ${marcados}/10 marcados · média ${mediaTop10.toFixed(1)}`,
+        `Mediana H Scopus ${hScopus.toFixed(1)} · H SPELL ${hSpell.toFixed(1)} · NDP em impacto ${pctImpacto.toFixed(0)}%`,
       ],
     },
   ];
@@ -288,18 +298,18 @@ export function calcularAlertas(state: AppState): Alerta[] {
   const permanentes = ndp(state);
   const colaboradores = state.docentes.filter((d) => d.categoria === "colaborador");
   const total = state.docentes.filter((d) => d.categoria !== "visitante");
-  const minNdp = state.config.nivel === "mestrado" ? 8 : 12;
+  const minNdp = state.config.cenarioDoutorado || state.config.nivel !== "mestrado" ? 12 : 10;
 
   alertas.push({
     id: "ndp-tamanho",
     titulo: "Tamanho do NDP",
-    descricao: `${permanentes.length} docentes permanentes (mínimo ${minNdp} para ${state.config.nivel.replace("_", "/")})`,
+    descricao: `${permanentes.length} docentes permanentes (mínimo ${minNdp}${state.config.cenarioDoutorado ? " no cenário doutorado" : " no mestrado profissional"})`,
     nivel: permanentes.length >= minNdp ? "verde" : "vermelho",
     comissao: "CPECI",
   });
 
   for (const linha of state.config.linhas) {
-    const n = permanentes.filter((d) => d.linha === linha).length;
+    const n = permanentes.filter((d) => d.linha.includes(linha)).length;
     alertas.push({
       id: `linha-${linha}`,
       titulo: `Docentes na linha ${linha}`,

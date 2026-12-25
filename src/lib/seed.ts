@@ -1,190 +1,110 @@
-import { LINHAS_PADRAO, uid } from "./constants";
-import type { AppState, Classificacao, Docente, Discente, Producao } from "./types";
+import { LINHAS_PADRAO } from "./constants";
+import type { AppState, CategoriaDocente, Docente } from "./types";
 
-const linhas = LINHAS_PADRAO;
+// Base real levantada em 25/12/2026 a partir do site oficial do PPGGO
+// (ppggo.fagen.ufu.br/pessoas/docentes) e dos currículos Lattes.
+// Campos ainda não levantados (carga horária, orientações, H-index) ficam em 0
+// e devem ser preenchidos pela secretaria/coordenação — 0 aqui significa
+// "não cadastrado", não desempenho zero.
+const GE = LINHAS_PADRAO[0];
+const GP = LINHAS_PADRAO[1];
+const AMBAS = `${GE} / ${GP}`;
 
-function dp(
+type SeedDocente = [
   nome: string,
-  linha: number,
-  extra: Partial<Docente> = {},
-): Docente {
-  return {
-    id: uid("dp"),
-    nome,
-    categoria: "permanente",
-    linha: linhas[linha],
-    cargaGraduacaoAno: 180,
-    horasPpgQuadrienio: 240,
-    horasSemanaPpg: 22,
-    cargaEnsinoPpg: 60,
-    orientacoesAtivas: 5,
-    projetoPci: false,
-    hIndexScopus: 9,
-    hSpell: 8,
-    captaRecursosExternos: true,
-    bolsaProdutividade: false,
-    acoesImpacto: true,
-    ...extra,
-  };
+  categoria: CategoriaDocente,
+  linha: string,
+  lattes: string,
+  extra?: Partial<Docente>,
+];
+
+const DOCENTES: SeedDocente[] = [
+  ["Antonio Sergio Torres Penedo", "permanente", GE, "6987375118761399"],
+  ["Carla Bonato Marcolin", "permanente", GE, "3648130183559806", { captaRecursosExternos: true }],
+  ["Carlos Roberto Domingues", "permanente", GE, "4672727057809200", { captaRecursosExternos: true }],
+  ["Cintia Rodrigues de Oliveira", "permanente", AMBAS, "8358316505475749", { bolsaProdutividade: true, captaRecursosExternos: true }],
+  ["Cristiane Betanho", "permanente", GP, "4602570910313960", { captaRecursosExternos: true }],
+  ["Flavio Luiz de Moraes Barboza", "permanente", GP, "4204955149040832", { captaRecursosExternos: true }],
+  ["Jaluza Maria Lima Silva Borsatto", "permanente", GP, "5710842485028033", { captaRecursosExternos: true }],
+  ["Janaína Maria Bueno", "permanente", GE, "9091229487265299", { captaRecursosExternos: true }],
+  ["José Eduardo Ferreira Lopes", "permanente", GP, "1181111177305483", { captaRecursosExternos: true }],
+  ["Kárem Cristina de Sousa Ribeiro", "permanente", GE, "4700574397199469"],
+  ["Luciana Carvalho", "permanente", AMBAS, "1072570939218844", { captaRecursosExternos: true }],
+  // Sem linha de pesquisa nas páginas do site em 25/12/2026 — a definir pela coordenação.
+  ["Luciana Oranges Cezarino", "permanente", "A definir", "1145031222379895", { bolsaProdutividade: true, captaRecursosExternos: true }],
+  ["Márcio Lopes Pimenta", "permanente", GP, "3026927581342826", { bolsaProdutividade: true, captaRecursosExternos: true }],
+  ["Vérica Marconi Freitas de Paula", "permanente", GE, "7888409271047223", { captaRecursosExternos: true }],
+  ["Verônica Angélica Freitas de Paula", "permanente", GE, "0116513470932691", { captaRecursosExternos: true }],
+  ["Vinícius Silva Pereira", "permanente", AMBAS, "0266010376410444", { captaRecursosExternos: true }],
+  ["Leonardo Caixeta de Castro Maia", "colaborador", GE, "6283923655965544"],
+  ["Márcia Mitie Durante Maemura", "colaborador", GE, "4615019378986193"],
+  ["Peterson Elizandro Gandolfi", "colaborador", GP, "8009321964299536"],
+  ["Rodrigo Miranda", "colaborador", AMBAS, "8287221667041691"],
+];
+
+function slug(nome: string) {
+  return nome
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
 export function createSeed(): AppState {
-  const docentes: Docente[] = [
-    dp("Ana Beatriz Mendes", 0, { bolsaProdutividade: true, hIndexScopus: 14, hSpell: 12, orientacoesAtivas: 7 }),
-    dp("Carlos Eduardo Lima", 0, { horasSemanaPpg: 24, hIndexScopus: 11 }),
-    dp("Fernanda Souza Prado", 0, { captaRecursosExternos: true, projetoPci: true, orientacoesAtivas: 9 }),
-    dp("João Pedro Nogueira", 0, { cargaGraduacaoAno: 240, hIndexScopus: 8 }),
-    dp("Mariana Alves Costa", 1, { bolsaProdutividade: true, hIndexScopus: 13, horasSemanaPpg: 28 }),
-    dp("Rafael Tavares Dias", 1, { acoesImpacto: true, hSpell: 10 }),
-    dp("Patrícia Gomes Rabelo", 1, { captaRecursosExternos: true, orientacoesAtivas: 6 }),
-    dp("Luciana Ferreira Pinto", 1, { horasSemanaPpg: 18, captaRecursosExternos: false, acoesImpacto: false }),
-    dp("Henrique Barbosa Silva", 2, { hIndexScopus: 10, bolsaProdutividade: true }),
-    dp("Camila Rocha Martins", 2, { cargaGraduacaoAno: 210, horasPpgQuadrienio: 180 }),
-    dp("Diego Santana Lopes", 2, { projetoPci: true, orientacoesAtivas: 8, horasSemanaPpg: 20 }),
-    dp("Beatriz Cunha Oliveira", 2, { hSpell: 9, acoesImpacto: true }),
-    dp("Paulo Henrique Vasconcelos", 0, { categoria: "permanente", horasSemanaPpg: 16, captaRecursosExternos: false }),
-    dp("Sofia Almeida Rezende", 1, { hIndexScopus: 7, orientacoesAtivas: 4 }),
-    {
-      id: uid("col"),
-      nome: "Marcos Vinícius Teixeira",
-      categoria: "colaborador",
-      linha: linhas[0],
-      cargaGraduacaoAno: 120,
-      horasPpgQuadrienio: 80,
-      horasSemanaPpg: 8,
-      cargaEnsinoPpg: 30,
-      orientacoesAtivas: 2,
-      projetoPci: false,
-      hIndexScopus: 5,
-      hSpell: 4,
-      captaRecursosExternos: false,
-      bolsaProdutividade: false,
-      acoesImpacto: false,
-    },
-    {
-      id: uid("col"),
-      nome: "Elisa Monteiro Campos",
-      categoria: "colaborador",
-      linha: linhas[2],
-      cargaGraduacaoAno: 90,
-      horasPpgQuadrienio: 64,
-      horasSemanaPpg: 6,
-      cargaEnsinoPpg: 15,
-      orientacoesAtivas: 1,
-      projetoPci: false,
-      hIndexScopus: 4,
-      hSpell: 3,
-      captaRecursosExternos: false,
-      bolsaProdutividade: false,
-      acoesImpacto: true,
-    },
-  ];
-
-  const discentes: Discente[] = [
-    { id: uid("ds"), nome: "Igor Martins", tipo: "doutorado", linha: linhas[0], anoIngresso: 2023, empregado: true, areaAtuacao: "Gestão pública", destaque: false, relato: "", producaoVinculada: true, artigos: 2, eventos: 3, pontosProducao: 85 },
-    { id: uid("ds"), nome: "Larissa Pires", tipo: "doutorado", linha: linhas[1], anoIngresso: 2022, empregado: true, areaAtuacao: "Sustentabilidade", destaque: false, relato: "", producaoVinculada: true, artigos: 1, eventos: 2, pontosProducao: 70 },
-    { id: uid("ds"), nome: "Thiago Ramos", tipo: "mestrado", linha: linhas[2], anoIngresso: 2024, empregado: false, areaAtuacao: "", destaque: false, relato: "", producaoVinculada: false, artigos: 0, eventos: 1, pontosProducao: 20 },
-    { id: uid("ds"), nome: "Bruna Carvalho", tipo: "mestrado", linha: linhas[0], anoIngresso: 2023, anoDefesa: 2025, empregado: true, areaAtuacao: "Indústria 4.0", destaque: false, relato: "", producaoVinculada: true, artigos: 1, eventos: 2, pontosProducao: 55 },
-    { id: uid("eg"), nome: "Renata Duarte", tipo: "egresso", linha: linhas[0], anoIngresso: 2020, anoDefesa: 2024, empregado: true, areaAtuacao: "Diretoria de inovação em multinacional", destaque: true, janelaDestaque: "2024-2028", relato: "Assumiu a diretoria de inovação aberta e liderou programa de transferência tecnológica com impacto em 12 plantas industriais no Brasil.", producaoVinculada: true, artigos: 3, eventos: 4, pontosProducao: 100 },
-    { id: uid("eg"), nome: "Felipe Andrade", tipo: "egresso", linha: linhas[1], anoIngresso: 2019, anoDefesa: 2023, empregado: true, areaAtuacao: "Secretaria de Desenvolvimento Econômico", destaque: true, janelaDestaque: "2024-2028", relato: "Coordena política estadual de produtividade e publicou evidências de impacto em arranjos produtivos locais.", producaoVinculada: true, artigos: 2, eventos: 3, pontosProducao: 85 },
-    { id: uid("eg"), nome: "Juliana Castro", tipo: "egresso", linha: linhas[2], anoIngresso: 2021, anoDefesa: 2025, empregado: true, areaAtuacao: "Consultoria em gestão de pessoas", destaque: true, janelaDestaque: "2024-2028", relato: "Fundou consultoria de equidade organizacional com atuação em 30 órgãos públicos e empresas de médio porte.", producaoVinculada: true, artigos: 2, eventos: 2, pontosProducao: 70 },
-    { id: uid("eg"), nome: "André Luiz Pacheco", tipo: "egresso", linha: linhas[0], anoIngresso: 2016, anoDefesa: 2020, empregado: true, areaAtuacao: "Banco de desenvolvimento", destaque: true, janelaDestaque: "2019-2023", relato: "Implantou metodologia de avaliação de projetos de inovação em banco de fomento, com carteira superior a R$ 400 milhões.", producaoVinculada: true, artigos: 2, eventos: 2, pontosProducao: 85 },
-    { id: uid("eg"), nome: "Natália Ribeiro", tipo: "egresso", linha: linhas[1], anoIngresso: 2017, anoDefesa: 2021, empregado: true, areaAtuacao: "ESG em cooperativa", destaque: true, janelaDestaque: "2019-2023", relato: "Estruturou a área de ESG e certificações socioambientais, com redução mensurável de emissões na cadeia de suprimentos.", producaoVinculada: true, artigos: 1, eventos: 3, pontosProducao: 55 },
-    { id: uid("eg"), nome: "Gustavo Melo", tipo: "egresso", linha: linhas[2], anoIngresso: 2015, anoDefesa: 2018, empregado: true, areaAtuacao: "Docência em IES", destaque: true, janelaDestaque: "2014-2018", relato: "Ingressou na carreira docente e coordena núcleo de extensão em gestão de cooperativas da agricultura familiar.", producaoVinculada: true, artigos: 2, eventos: 4, pontosProducao: 70 },
-    { id: uid("eg"), nome: "Helena Freitas", tipo: "egresso", linha: linhas[0], anoIngresso: 2014, anoDefesa: 2017, empregado: true, areaAtuacao: "Hospital universitário", destaque: true, janelaDestaque: "2014-2018", relato: "Reestruturou processos de gestão hospitalar com ganho de tempo de atendimento e publicação de protocolo adotado pela rede.", producaoVinculada: true, artigos: 1, eventos: 2, pontosProducao: 55 },
-  ];
-
-  const dps = docentes.filter((d) => d.categoria === "permanente");
-  const classes: Classificacao[] = ["A1", "A2", "A3", "A4", "TA1", "TA2", "B1"];
-  const producoes: Producao[] = [];
-
-  dps.forEach((doc, i) => {
-    const tipos: Array<Producao["tipo"]> = ["bibliografica", "bibliografica", "ptt", "evento"];
-    tipos.forEach((tipo, j) => {
-      const cls: Classificacao =
-        tipo === "ptt" ? (j % 2 === 0 ? "TA1" : "TA2") : classes[(i + j) % classes.length];
-      const disc = discentes.filter((s) => s.tipo !== "egresso").slice(i % 3, (i % 3) + 1);
-      producoes.push({
-        id: uid("pr"),
-        titulo: `${tipo === "ptt" ? "PTT" : tipo === "evento" ? "Anais" : "Artigo"} — ${doc.nome.split(" ")[0]} ${2022 + j}`,
-        tipo,
-        classificacao: cls,
-        ano: 2022 + (j % 4),
-        docenteIds: [doc.id],
-        discenteIds: disc.map((d) => d.id),
-        egressoIds: j === 0 ? [discentes.find((d) => d.tipo === "egresso")!.id] : [],
-        entreMelhores10: i < 3 && j === 0,
-      });
-    });
-  });
-
-  producoes[0].entreMelhores10 = true;
-  producoes[1].entreMelhores10 = true;
+  const docentes: Docente[] = DOCENTES.map(([nome, categoria, linha, lattes, extra]) => ({
+    id: `dp-${slug(nome)}`,
+    nome,
+    categoria,
+    linha,
+    cargaGraduacaoAno: 0,
+    horasPpgQuadrienio: 0,
+    horasSemanaPpg: 0,
+    cargaEnsinoPpg: 0,
+    orientacoesAtivas: 0,
+    projetoPci: false,
+    hIndexScopus: 0,
+    hSpell: 0,
+    captaRecursosExternos: false,
+    bolsaProdutividade: false,
+    acoesImpacto: false,
+    lattes: `http://lattes.cnpq.br/${lattes}`,
+    ...extra,
+  }));
 
   return {
     config: {
       nome: "Programa de Pós-Graduação em Gestão Organizacional",
-      instituicao: "PPGGO / UFU",
-      nivel: "mestrado_doutorado",
-      linhas,
-      medianaArea: 70,
+      instituicao: "PPGGO / FAGEN / UFU",
+      nivel: "mestrado",
+      linhas: [...LINHAS_PADRAO],
+      // Referência interna provisória (escala 0-100); a ficha avalia por
+      // estratificação comparativa a posteriori, sem corte publicado.
+      medianaArea: 50,
       nMelhoresProdutos: 4,
       ciclo: "2025–2028",
+      cenarioDoutorado: false,
     },
     docentes,
-    discentes,
-    producoes,
+    // Discentes, egressos, produções, casos e projetos entram na reconstrução
+    // da base (secretaria + Lattes + verificação mensal), sem dados de exemplo.
+    discentes: [],
+    producoes: [],
     autoavaliacao: {
-      politicaAtiva: true,
-      ultimaRodada: "2025-11",
-      participacaoComunidade: 78,
-      relatorioDisponivel: true,
-      gestaoParticipativa: 82,
-      identidade: 88,
-      infraestrutura: 80,
-      planejamento: 84,
-      alinhamentoPdi: 76,
-      equidadeInclusao: 72,
-      visibilidade: 70,
-      inovacao: 74,
+      politicaAtiva: false,
+      ultimaRodada: "",
+      participacaoComunidade: 0,
+      relatorioDisponivel: false,
+      gestaoParticipativa: 0,
+      identidade: 0,
+      infraestrutura: 0,
+      planejamento: 0,
+      alinhamentoPdi: 0,
+      equidadeInclusao: 0,
+      visibilidade: 0,
+      inovacao: 0,
     },
-    casosImpacto: [
-      {
-        id: uid("ci"),
-        titulo: "Observatório de produtividade em arranjos locais",
-        descricao:
-          "Parceria com o poder público e o setor produtivo para diagnóstico e intervenção em APLs do Triângulo Mineiro, com adoção de painéis de gestão e capacitação de 180 gestores. Evidências de aumento de faturamento médio e de formalização em cooperativas atendidas.",
-        evidencias: "Relatórios de extensão, convênios, matérias na imprensa e indicadores de emprego formal.",
-        periodo: "2021–2025",
-      },
-      {
-        id: uid("ci"),
-        titulo: "Protocolo de equidade em organizações públicas",
-        descricao:
-          "Desenvolvimento e transferência de protocolo de equidade e inclusão adotado por órgãos municipais e por empresas âncora da região, com formação de comitês internos e monitoramento de indicadores de acesso e permanência.",
-        evidencias: "Portarias de adoção, listas de presença, avaliação de impacto qualitativa.",
-        periodo: "2022–2026",
-      },
-    ],
-    projetos: [
-      {
-        id: uid("pj"),
-        titulo: "Gestão da inovação em cadeias agroindustriais",
-        agencia: "FAPEMIG",
-        valor: 280000,
-        docenteId: dps[0].id,
-        internacional: false,
-        vigencia: "2024–2026",
-      },
-      {
-        id: uid("pj"),
-        titulo: "Transferência de conhecimento Sul–Sul em cooperativas",
-        agencia: "CAPES PRINT",
-        valor: 410000,
-        docenteId: dps[4].id,
-        internacional: true,
-        vigencia: "2025–2028",
-      },
-    ],
+    casosImpacto: [],
+    projetos: [],
   };
 }
