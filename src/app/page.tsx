@@ -13,6 +13,7 @@ import {
 } from "recharts";
 import { useScores } from "@/context/AppDataContext";
 import { Badge, Card, Farol } from "@/components/ui";
+import { GruposPessoas } from "@/components/GruposPessoas";
 
 const Q_COLORS = ["#0b3d2e", "#c9a227", "#2f6b8f"];
 
@@ -20,7 +21,7 @@ export default function DashboardPage() {
   const { score, alertas } = useScores();
   const criticos = alertas.filter((a) => a.nivel !== "verde");
   const radar = score.quesitos.flatMap((q) =>
-    q.itens.map((i) => ({ item: i.codigo, valor: Number(i.valor.toFixed(1)), nome: i.nome })),
+    q.itens.map((i) => ({ item: i.codigo, valor: Number(i.valor.toFixed(1)), meta: 80, nome: i.nome })),
   );
 
   return (
@@ -28,7 +29,9 @@ export default function DashboardPage() {
       <div>
         <h2 className="text-2xl font-semibold text-[#0b3d2e]">Visão geral executiva</h2>
         <p className="mt-1 text-sm text-[#4d6b5e]">
-          Pontuação estimada a partir da Ficha da Área 27 (Q1 30% · Q2 40% · Q3 30%).
+          Simulação interna a partir da Ficha da Área 27 (2025–2028). A ficha avalia por
+          estratificação comparativa entre programas; os pesos entre quesitos (30/40/30) e os
+          cortes de nota são convenções internas de gestão, não regras oficiais da CAPES.
         </p>
       </div>
 
@@ -80,12 +83,13 @@ export default function DashboardPage() {
 
       <div className="grid gap-4 lg:grid-cols-5">
         <Card className="lg:col-span-2">
-          <h3 className="font-semibold text-[#0b3d2e]">Radar dos itens da ficha</h3>
+          <h3 className="font-semibold text-[#0b3d2e]">Radar dos itens da ficha × meta (80)</h3>
           <div className="h-80">
             <ResponsiveContainer>
               <RadarChart data={radar}>
                 <PolarGrid stroke="#d7e3dc" />
                 <PolarAngleAxis dataKey="item" tick={{ fontSize: 11, fill: "#345445" }} />
+                <Radar dataKey="meta" stroke="#8aa79a" fill="none" strokeDasharray="4 3" />
                 <Radar dataKey="valor" stroke="#0b3d2e" fill="#0b3d2e" fillOpacity={0.25} />
                 <Tooltip />
               </RadarChart>
@@ -122,6 +126,8 @@ export default function DashboardPage() {
           </div>
         </Card>
       </div>
+
+      <GruposPessoas />
 
       <Card>
         <h3 className="mb-3 font-semibold text-[#0b3d2e]">Detalhamento dos itens</h3>

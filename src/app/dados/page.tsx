@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { downloadCsvTemplate, exportWorkbook, importWorkbook } from "@/lib/import-export";
 import { uid } from "@/lib/constants";
 import { useAppData } from "@/context/AppDataContext";
@@ -34,10 +34,6 @@ export default function DadosPage() {
   const [editing, setEditing] = useState<Docente>(emptyDocente(defaultLinha));
   const [linhasDraft, setLinhasDraft] = useState<string[]>(state.config.linhas);
   const fileRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    setLinhasDraft(state.config.linhas.length ? state.config.linhas : ["Linha de pesquisa 1"]);
-  }, [state.config.linhas]);
 
   async function onFile(file: File) {
     const buf = await file.arrayBuffer();
@@ -428,7 +424,7 @@ function ProducoesPanel() {
   const { state, setState } = useAppData();
   const [titulo, setTitulo] = useState("");
   const [tipo, setTipo] = useState<TipoProducao>("bibliografica");
-  const [classificacao, setClassificacao] = useState<Classificacao>("A2");
+  const [classificacao, setClassificacao] = useState<Classificacao>("B");
   const [ano, setAno] = useState(2025);
   const [docenteId, setDocenteId] = useState(state.docentes[0]?.id ?? "");
   const [discenteId, setDiscenteId] = useState("");
@@ -465,7 +461,7 @@ function ProducoesPanel() {
           <option value="evento">Evento</option>
         </select>
         <select className={inputCls} value={classificacao} onChange={(e) => setClassificacao(e.target.value as Classificacao)}>
-          {["A1", "A2", "A3", "A4", "B1", "B2", "B3", "B4", "C", "TA1", "TA2", "TA3", "TA4"].map((c) => (
+          {["MB", "B", "R", "F", "TA1", "TA2", "TA3", "TA4"].map((c) => (
             <option key={c}>{c}</option>
           ))}
         </select>

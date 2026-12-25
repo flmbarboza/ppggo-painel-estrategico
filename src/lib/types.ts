@@ -6,15 +6,10 @@ export type JanelaEgresso = "2024-2028" | "2019-2023" | "2014-2018";
 export type FarolNivel = "verde" | "amarelo" | "vermelho";
 
 export type Classificacao =
-  | "A1"
-  | "A2"
-  | "A3"
-  | "A4"
-  | "B1"
-  | "B2"
-  | "B3"
-  | "B4"
-  | "C"
+  | "MB"
+  | "B"
+  | "R"
+  | "F"
   | "TA1"
   | "TA2"
   | "TA3"
@@ -36,6 +31,7 @@ export interface Docente {
   captaRecursosExternos: boolean;
   bolsaProdutividade: boolean;
   acoesImpacto: boolean;
+  lattes?: string;
 }
 
 export interface Discente {
@@ -109,6 +105,8 @@ export interface ProgramaConfig {
   medianaArea: number;
   nMelhoresProdutos: number;
   ciclo: string;
+  /** Cenário APCN: simula exigências do doutorado sem alterar a avaliação vigente. */
+  cenarioDoutorado: boolean;
 }
 
 export interface AppState {
