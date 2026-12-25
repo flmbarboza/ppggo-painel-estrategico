@@ -24,7 +24,7 @@ const NAV = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { state } = useAppData();
+  const { state, setState } = useAppData();
   const { score, alertas } = useScores();
   const [open, setOpen] = useState(false);
   const criticos = alertas.filter((a) => a.nivel === "vermelho").length;
@@ -63,7 +63,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             })}
           </nav>
           <div className="m-3 rounded-2xl bg-white/10 p-4">
-            <p className="text-xs text-white/60">Nota estimada do PPG</p>
+            <p className="text-xs text-white/60">Nota simulada do PPG (gestão interna)</p>
             <p className="mt-1 text-3xl font-semibold text-[#d4b45a]">{score.notaEstimada}</p>
             <p className="text-sm text-white/80">{score.conceito}</p>
             <p className="mt-2 text-xs text-white/50">
@@ -97,8 +97,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               NDP {state.docentes.filter((d) => d.categoria === "permanente").length}
             </span>
             <span className="rounded-full bg-white px-3 py-1 text-xs text-[#0b3d2e] ring-1 ring-[#d7e3dc]">
-              {state.config.nivel.replace("_", " + ")}
+              mestrado profissional
             </span>
+            <button
+              type="button"
+              onClick={() =>
+                setState((s) => ({
+                  ...s,
+                  config: { ...s.config, cenarioDoutorado: !s.config.cenarioDoutorado },
+                }))
+              }
+              className={`rounded-full px-3 py-1 text-xs ring-1 ring-[#d7e3dc] ${
+                state.config.cenarioDoutorado
+                  ? "bg-[#c9a227] text-white"
+                  : "bg-white text-[#0b3d2e]"
+              }`}
+              title="Simula as exigências do doutorado proposto (APCN) sem alterar a avaliação vigente"
+            >
+              Cenário doutorado {state.config.cenarioDoutorado ? "ligado" : "desligado"}
+            </button>
           </div>
         </header>
         <main className="px-4 py-6 lg:px-8 lg:py-8">{children}</main>
