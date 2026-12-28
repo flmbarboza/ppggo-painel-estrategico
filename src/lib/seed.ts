@@ -1,6 +1,7 @@
 import { LINHAS_PADRAO } from "./constants";
 import type { AppState, CategoriaDocente, Docente } from "./types";
 import { PRODUCOES_SEED } from "./producoes-seed";
+import { DISCENTES_SEED } from "./discentes-seed";
 
 // Base real levantada em 25/12/2026 a partir do site oficial do PPGGO
 // (ppggo.fagen.ufu.br/pessoas/docentes) e dos currículos Lattes.
@@ -81,7 +82,7 @@ export function createSeed(): AppState {
       linhas: [...LINHAS_PADRAO],
       // Referência interna provisória (escala 0-100); a ficha avalia por
       // estratificação comparativa a posteriori, sem corte publicado.
-      medianaArea: 50,
+      medianaArea: 4,
       nMelhoresProdutos: 4,
       ciclo: "2025–2028",
       cenarioDoutorado: false,
@@ -89,7 +90,7 @@ export function createSeed(): AppState {
     docentes,
     // Discentes, egressos, produções, casos e projetos entram na reconstrução
     // da base (secretaria + Lattes + verificação mensal), sem dados de exemplo.
-    discentes: [],
+    discentes: DISCENTES_SEED,
     producoes: PRODUCOES_SEED,
     autoavaliacao: {
       politicaAtiva: false,

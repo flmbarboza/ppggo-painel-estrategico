@@ -2,6 +2,8 @@
 
 import { useAppData, useScores } from "@/context/AppDataContext";
 import { Badge, Card } from "@/components/ui";
+import { PONTOS_QUALIS } from "@/lib/constants";
+import Link from "next/link";
 
 const META = 80;
 
@@ -12,7 +14,7 @@ function Barra({ rotulo, valor, detalhe }: { rotulo: string; valor: number; deta
       <div className="flex items-baseline justify-between gap-2 text-sm">
         <span className="font-medium text-[#12231c]">{rotulo}</span>
         <span className="text-xs text-[#4d6b5e]">
-          {valor.toFixed(0)} / meta {META} · {detalhe}
+          {valor.toFixed(0)}% · meta {META}% · {detalhe}
         </span>
       </div>
       <div className="relative mt-1 h-2.5 rounded-full bg-[#e6eee9]">
@@ -97,7 +99,12 @@ export function GruposPessoas() {
       if (!d.acoesImpacto) lacunas.push("impacto não registrado");
       if (d.linha === "A definir") lacunas.push("linha de pesquisa a definir");
       const completude = Math.max(0, 100 - lacunas.length * 20);
-      return { docente: d, lacunas, completude };
+      const pontos4 = prods
+        .map((p) => PONTOS_QUALIS[p.classificacao])
+        .sort((a, b) => b - a)
+        .slice(0, 4)
+        .reduce((a, b) => a + b, 0);
+      return { docente: d, lacunas, completude, pontos4 };
     })
     .sort((a, b) => a.completude - b.completude);
 
@@ -122,15 +129,23 @@ export function GruposPessoas() {
           ficha. Lacuna pode ser falta de registro, não de desempenho.
         </p>
         <ul className="space-y-2">
-          {pessoas.map(({ docente, lacunas, completude }) => (
+          {pessoas.map(({ docente, lacunas, completude, pontos4 }) => (
             <li
               key={docente.id}
               className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-[#e6eee9] bg-[#f8fbf9] px-3 py-2"
             >
-              <span className="min-w-44 text-sm font-medium text-[#12231c]">{docente.nome}</span>
+              <Link
+                href={`/detalhes#${docente.id}`}
+                className="min-w-44 text-sm font-medium text-[#0b3d2e] underline decoration-[#c9a227] underline-offset-2"
+              >
+                {docente.nome}
+              </Link>
               <Badge tone={completude >= META ? "green" : completude >= 55 ? "yellow" : "red"}>
-                {completude}
+                {lacunas.length === 0 ? "sem lacunas" : `${lacunas.length} lacuna(s)`}
               </Badge>
+              <span className="text-xs text-[#4d6b5e]" title="Soma dos pontos oficiais (8/4/2/1/0) das 4 melhores produções cadastradas; máximo 32">
+                4 melhores: {pontos4} pts
+              </span>
               <span className="text-xs text-[#4d6b5e]">
                 {lacunas.length ? lacunas.join(" · ") : "sem lacunas registradas"}
               </span>
