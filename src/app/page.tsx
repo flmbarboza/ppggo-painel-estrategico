@@ -40,7 +40,7 @@ export default function DashboardPage() {
           <p className="text-xs uppercase tracking-widest text-[#4d6b5e]">Nota estimada</p>
           <p className="mt-2 text-6xl font-semibold text-[#0b3d2e]">{score.notaEstimada}</p>
           <Badge tone="gold">{score.conceito}</Badge>
-          <p className="mt-3 text-sm text-[#4d6b5e]">Score composto {score.geral.toFixed(1)} / 100</p>
+          <p className="mt-3 text-sm text-[#4d6b5e]">{score.geral.toFixed(0)}% de atendimento às metas internas</p>
         </Card>
         {score.quesitos.map((q, idx) => (
           <Card key={q.codigo}>
@@ -137,7 +137,7 @@ export default function DashboardPage() {
               <tr>
                 <th className="pb-2">Item</th>
                 <th className="pb-2">Peso no quesito</th>
-                <th className="pb-2">Pontuação</th>
+                <th className="pb-2">% da meta interna</th>
                 <th className="pb-2">Leitura operacional</th>
               </tr>
             </thead>
