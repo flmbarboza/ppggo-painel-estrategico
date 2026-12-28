@@ -60,7 +60,7 @@ export function calcularScore(state: AppState): ProgramaScore {
       ? 0
       : (defesas.filter((d) => d.producaoVinculada).length / defesas.length) * 100;
   const mediaPontosEgressos = media(egressos.map((e) => e.pontosProducao));
-  const item21 = clamp(pctDefesasProd * 0.55 + escalaMeta(mediaPontosEgressos, 80) * 0.45);
+  const item21 = clamp(pctDefesasProd * 0.55 + escalaMeta(mediaPontosEgressos, 4) * 0.45);
 
   const preenchidos = JANELAS.reduce((acc, janela) => {
     const n = egressos.filter((e) => e.destaque && e.janelaDestaque === janela).length;
@@ -89,7 +89,7 @@ export function calcularScore(state: AppState): ProgramaScore {
   const infracoesDiscentes = state.producoes.filter((p) => p.discenteIds.length > 2).length;
   const penalidade23 = infracoesDiscentes * 8;
   const item23 = clamp(
-    pctArtigos * 0.4 + escalaMeta(mediaMelhor, 80) * 0.35 + pctEventos * 0.25 - penalidade23,
+    pctArtigos * 0.4 + escalaMeta(mediaMelhor, 4) * 0.35 + pctEventos * 0.25 - penalidade23,
   );
 
   const n = state.config.nMelhoresProdutos;
@@ -147,7 +147,7 @@ export function calcularScore(state: AppState): ProgramaScore {
       : (permanentes.filter((d) => d.acoesImpacto).length / permanentes.length) * 100;
   // Qualificadores (10 produtos) 50% + indicadores (mediana H e NDP em impacto) 50%.
   const item33 = clamp(
-    (escalaMeta(mediaTop10, 100) * 0.5 + Math.min(100, marcados * 10) * 0.5) * 0.5 +
+    (escalaMeta(mediaTop10, 8) * 0.5 + Math.min(100, marcados * 10) * 0.5) * 0.5 +
       (escalaMeta(hScopus, 12) * 0.35 + escalaMeta(hSpell, 10) * 0.25 + escalaMeta(pctImpacto, 50) * 0.4) * 0.5,
   );
 
