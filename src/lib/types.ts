@@ -41,6 +41,8 @@ export interface Discente {
   linha: string;
   anoIngresso: number;
   anoDefesa?: number;
+  orientador?: string;
+  tituloTrabalho?: string;
   empregado: boolean;
   areaAtuacao: string;
   destaque: boolean;

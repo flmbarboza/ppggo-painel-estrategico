@@ -1,6 +1,6 @@
 import type { Classificacao } from "./types";
 
-export const STORAGE_KEY = "ppggo-painel-v4";
+export const STORAGE_KEY = "ppggo-painel-v5";
 
 // Pontos oficiais da Ficha Área 27, sem reescala:
 // artigo em periódico MB=8, B=4, R=2, F=1; PTT TA1=8, TA2=4, TA3=2, TA4=0.
