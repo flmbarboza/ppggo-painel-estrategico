@@ -197,6 +197,8 @@ export default function DetalhesPage() {
                     <Meta rotulo="Linha de pesquisa" valor={d.linha} />
                     <Meta rotulo="Ingresso" valor={d.anoIngresso} />
                     {d.anoDefesa ? <Meta rotulo="Defesa" valor={d.anoDefesa} /> : null}
+                    {d.orientador ? <Meta rotulo="Orientador(a)" valor={d.orientador} /> : null}
+                    {d.tituloTrabalho ? <Meta rotulo="Trabalho" valor={d.tituloTrabalho} /> : null}
                     {d.areaAtuacao ? <Meta rotulo="Atuação" valor={d.areaAtuacao} /> : null}
                   </div>
                 </li>
