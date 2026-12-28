@@ -375,6 +375,23 @@ function DiscentesPanel() {
           <Field label="Atuação">
             <input className={inputCls} value={form.areaAtuacao} onChange={(e) => setForm({ ...form, areaAtuacao: e.target.value })} />
           </Field>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={form.destaque} onChange={(e) => setForm({ ...form, destaque: e.target.checked })} />
+            Egresso de destaque (item 2.2)
+          </label>
+          {form.destaque ? (
+            <Field label="Janela de destaque">
+              <select
+                className={inputCls}
+                value={form.janelaDestaque ?? "2024-2028"}
+                onChange={(e) => setForm({ ...form, janelaDestaque: e.target.value as typeof form.janelaDestaque })}
+              >
+                <option value="2024-2028">2024–2028</option>
+                <option value="2019-2023">2019–2023</option>
+                <option value="2014-2018">2014–2018</option>
+              </select>
+            </Field>
+          ) : null}
           <Button onClick={save}>Salvar</Button>
         </div>
       </Card>
