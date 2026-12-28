@@ -19,6 +19,7 @@ const NAV = [
   { href: "/caae", label: "CAAE", hint: "Autoavaliação e egressos", icon: Users },
   { href: "/capp", label: "CAPP", hint: "Pesquisa e produção", icon: GraduationCap },
   { href: "/cpeci", label: "CPECI", hint: "Infra, planejamento e impacto", icon: Building2 },
+  { href: "/detalhes", label: "Detalhes e metadados", hint: "Docentes, produções, discentes", icon: Sparkles },
   { href: "/dados", label: "Gestão de dados", icon: Sparkles },
 ];
 
@@ -67,7 +68,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <p className="mt-1 text-3xl font-semibold text-[#d4b45a]">{score.notaEstimada}</p>
             <p className="text-sm text-white/80">{score.conceito}</p>
             <p className="mt-2 text-xs text-white/50">
-              {criticos} alerta(s) vermelho(s) · score {score.geral.toFixed(1)}
+              {criticos} alerta(s) vermelho(s) · {score.geral.toFixed(0)}% das metas internas
             </p>
           </div>
         </div>
