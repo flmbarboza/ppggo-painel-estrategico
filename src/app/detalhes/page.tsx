@@ -195,7 +195,7 @@ export default function DetalhesPage() {
                   <p className="font-medium text-[#12231c]">{d.nome}</p>
                   <div className="mt-1 flex flex-wrap gap-x-6 gap-y-1">
                     <Meta rotulo="Linha de pesquisa" valor={d.linha} />
-                    <Meta rotulo="Ingresso" valor={d.anoIngresso} />
+                    {d.anoIngresso ? <Meta rotulo="Ingresso" valor={d.anoIngresso} /> : null}
                     {d.anoDefesa ? <Meta rotulo="Defesa" valor={d.anoDefesa} /> : null}
                     {d.orientador ? <Meta rotulo="Orientador(a)" valor={d.orientador} /> : null}
                     {d.tituloTrabalho ? <Meta rotulo="Trabalho" valor={d.tituloTrabalho} /> : null}
