@@ -103,7 +103,7 @@ export function createSeed(): AppState {
       planejamento: 0,
       alinhamentoPdi: 0,
       equidadeInclusao: 0,
-      visibilidade: 0,
+      visibilidade: 40,
       inovacao: 0,
     },
     casosImpacto: [
@@ -118,6 +118,10 @@ export function createSeed(): AppState {
       { id: "imp-livro-gp", titulo: "Livro sobre gestão de pessoas no Brasil (Ricardo Rezende, egresso)", descricao: "Obra coletiva sobre o desenvolvimento da gestão de pessoas no Brasil, derivada da trajetória no programa.", evidencias: "19 capítulos e cerca de 30 autores; notícia Comunica UFU (2022).", periodo: "2022" },
       { id: "imp-intelecto-sebrae", titulo: "Programa Intelecto UFU–SEBRAE", descricao: "Aceleração e transferência de tecnologias da UFU ao mercado, com o SEBRAE.", evidencias: "22 tecnologias contempladas no edital 2026. Vínculo docente do PPGGO a confirmar.", periodo: "2026" },
     ],
-    projetos: [],
+    projetos: [
+      { id: "proj-acot", titulo: "ACOT — Arctic Attitude / Latin American Culture (FAGEN–University of Oulu)", agencia: "Erasmus+ (UE) / CAPES", valor: 0, docenteId: "dp-veronica-angelica-freitas-de-paula", internacional: true, vigencia: "2022–2024" },
+      { id: "proj-oulu-ksi", titulo: "Cooperação FAGEN–Kerttu Saalasti Institute, University of Oulu (Finlândia)", agencia: "CAPES-PrInt", valor: 0, docenteId: "dp-verica-marconi-freitas-de-paula", internacional: true, vigencia: "2018–2026" },
+      { id: "proj-rede-acordos", titulo: "Rede de acordos internacionais do PPGGO (Portugal, Espanha, Canadá, Reino Unido)", agencia: "Acordos institucionais UFU", valor: 0, docenteId: "dp-flavio-luiz-de-moraes-barboza", internacional: true, vigencia: "a confirmar (página de 2022)" },
+    ],
   };
 }
