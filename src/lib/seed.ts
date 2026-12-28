@@ -1,5 +1,6 @@
 import { LINHAS_PADRAO } from "./constants";
 import type { AppState, CategoriaDocente, Docente } from "./types";
+import { PRODUCOES_SEED } from "./producoes-seed";
 
 // Base real levantada em 25/12/2026 a partir do site oficial do PPGGO
 // (ppggo.fagen.ufu.br/pessoas/docentes) e dos currículos Lattes.
@@ -89,7 +90,7 @@ export function createSeed(): AppState {
     // Discentes, egressos, produções, casos e projetos entram na reconstrução
     // da base (secretaria + Lattes + verificação mensal), sem dados de exemplo.
     discentes: [],
-    producoes: [],
+    producoes: PRODUCOES_SEED,
     autoavaliacao: {
       politicaAtiva: false,
       ultimaRodada: "",
