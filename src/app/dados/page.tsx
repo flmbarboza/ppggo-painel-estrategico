@@ -5,9 +5,9 @@ import { downloadCsvTemplate, exportWorkbook, importWorkbook } from "@/lib/impor
 import { uid } from "@/lib/constants";
 import { useAppData } from "@/context/AppDataContext";
 import { Badge, Button, Card, Field, inputCls } from "@/components/ui";
-import type { CategoriaDocente, Classificacao, Docente, Discente, TipoDiscente, TipoProducao } from "@/lib/types";
+import type { CasoImpacto, CategoriaDocente, Classificacao, Docente, Discente, TipoDiscente, TipoProducao } from "@/lib/types";
 
-type Tab = "docentes" | "discentes" | "producoes";
+type Tab = "docentes" | "discentes" | "producoes" | "impacto";
 
 const emptyDocente = (linha: string): Docente => ({
   id: uid("dp"),
@@ -159,6 +159,7 @@ export default function DadosPage() {
             ["docentes", "Docentes"],
             ["discentes", "Discentes e egressos"],
             ["producoes", "Produções"],
+            ["impacto", "Impacto (3.3)"],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -292,6 +293,7 @@ export default function DadosPage() {
 
       {tab === "discentes" ? <DiscentesPanel /> : null}
       {tab === "producoes" ? <ProducoesPanel /> : null}
+      {tab === "impacto" ? <ImpactoPanel /> : null}
     </div>
   );
 }
@@ -540,5 +542,68 @@ function ProducoesPanel() {
         </table>
       </div>
     </Card>
+  );
+}
+
+
+function ImpactoPanel() {
+  const { state, setState } = useAppData();
+  const empty: CasoImpacto = { id: uid("imp"), titulo: "", descricao: "", evidencias: "", periodo: "" };
+  const [form, setForm] = useState<CasoImpacto>(empty);
+
+  function save() {
+    if (!form.titulo.trim()) return;
+    setState((s) => ({
+      ...s,
+      casosImpacto: s.casosImpacto.some((c) => c.id === form.id)
+        ? s.casosImpacto.map((c) => (c.id === form.id ? form : c))
+        : [...s.casosImpacto, form],
+    }));
+    setForm({ ...empty, id: uid("imp") });
+  }
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[360px_1fr]">
+      <Card>
+        <h3 className="mb-3 font-semibold">Produto de impacto (10 melhores, item 3.3)</h3>
+        <div className="space-y-3">
+          <Field label="Título">
+            <input className={inputCls} value={form.titulo} onChange={(e) => setForm({ ...form, titulo: e.target.value })} />
+          </Field>
+          <Field label="Descrição">
+            <textarea className={inputCls} value={form.descricao} onChange={(e) => setForm({ ...form, descricao: e.target.value })} />
+          </Field>
+          <Field label="Evidências de impacto">
+            <textarea className={inputCls} value={form.evidencias} onChange={(e) => setForm({ ...form, evidencias: e.target.value })} />
+          </Field>
+          <Field label="Período">
+            <input className={inputCls} value={form.periodo} onChange={(e) => setForm({ ...form, periodo: e.target.value })} />
+          </Field>
+          <Button onClick={save}>Salvar</Button>
+        </div>
+      </Card>
+      <Card>
+        <div className="space-y-3">
+          {state.casosImpacto.map((c) => (
+            <div key={c.id} className="border-b border-[#e6eee9] pb-3">
+              <div className="flex items-start justify-between gap-3">
+                <p className="font-medium">{c.titulo}</p>
+                <div className="flex gap-2">
+                  <button className="text-sm text-[#0b3d2e] underline" onClick={() => setForm(c)}>Editar</button>
+                  <button
+                    className="text-sm text-red-700 underline"
+                    onClick={() => setState((s) => ({ ...s, casosImpacto: s.casosImpacto.filter((x) => x.id !== c.id) }))}
+                  >
+                    Excluir
+                  </button>
+                </div>
+              </div>
+              <p className="text-sm text-[#4d6b5e]">{c.periodo} · {c.descricao}</p>
+              <p className="text-sm">{c.evidencias}</p>
+            </div>
+          ))}
+        </div>
+      </Card>
+    </div>
   );
 }
