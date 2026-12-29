@@ -5,7 +5,7 @@ import { downloadCsvTemplate, exportWorkbook, importWorkbook } from "@/lib/impor
 import { uid } from "@/lib/constants";
 import { useAppData } from "@/context/AppDataContext";
 import { Badge, Button, Card, Field, inputCls } from "@/components/ui";
-import type { CasoImpacto, CategoriaDocente, Classificacao, Docente, Discente, TipoDiscente, TipoProducao } from "@/lib/types";
+import type { CasoImpacto, CategoriaDocente, Classificacao, Docente, Discente, Producao, TipoDiscente, TipoProducao } from "@/lib/types";
 
 type Tab = "docentes" | "discentes" | "producoes" | "impacto";
 
@@ -439,112 +439,166 @@ function DiscentesPanel() {
   );
 }
 
+function apa(p: Producao, nomes: Map<string, string>) {
+  const autores =
+    p.autores?.trim() ||
+    p.docenteIds.map((id) => nomes.get(id) ?? id).join(", ");
+  const veiculo = p.veiculo?.trim() ? ` ${p.veiculo.trim()}.` : "";
+  const doi = p.doi?.trim() ? ` https://doi.org/${p.doi.trim().replace(/^https?:\/\/doi\.org\//, "")}` : "";
+  return `${autores} (${p.ano}). ${p.titulo}.${veiculo}${doi}`;
+}
+
 function ProducoesPanel() {
   const { state, setState } = useAppData();
-  const [titulo, setTitulo] = useState("");
-  const [tipo, setTipo] = useState<TipoProducao>("bibliografica");
-  const [classificacao, setClassificacao] = useState<Classificacao>("B");
-  const [ano, setAno] = useState(2025);
-  const [docenteId, setDocenteId] = useState(state.docentes[0]?.id ?? "");
-  const [discenteId, setDiscenteId] = useState("");
+  const [editando, setEditando] = useState<Producao | null>(null);
+  const [aviso, setAviso] = useState("");
+  const nomes = new Map(state.docentes.map((d) => [d.id, d.nome]));
 
-  function add() {
-    if (!titulo) return;
+  function selecionadasDe(docenteId: string) {
+    return state.producoes.filter((p) => (p.selecionadaPor ?? []).includes(docenteId));
+  }
+
+  function alternar(p: Producao, docenteId: string) {
+    const atuais = p.selecionadaPor ?? [];
+    const ligada = atuais.includes(docenteId);
+    if (!ligada) {
+      if (selecionadasDe(docenteId).length >= 4) {
+        setAviso("Máximo de 4 itens por docente (ficha, item 2.4). Desligue um item antes.");
+        return;
+      }
+      if (atuais.length >= 2) {
+        setAviso("Esta produção já é aproveitada por 2 docentes (máximo da ficha).");
+        return;
+      }
+    }
+    setAviso("");
     setState((s) => ({
       ...s,
-      producoes: [
-        ...s.producoes,
-        {
-          id: uid("pr"),
-          titulo,
-          tipo,
-          classificacao,
-          ano,
-          docenteIds: docenteId ? [docenteId] : [],
-          discenteIds: discenteId ? [discenteId] : [],
-          egressoIds: [],
-          entreMelhores10: false,
-        },
-      ],
+      producoes: s.producoes.map((x) =>
+        x.id === p.id
+          ? {
+              ...x,
+              selecionadaPor: ligada
+                ? atuais.filter((id) => id !== docenteId)
+                : [...atuais, docenteId],
+            }
+          : x,
+      ),
     }));
-    setTitulo("");
+  }
+
+  function salvarEdicao() {
+    if (!editando) return;
+    setState((s) => ({
+      ...s,
+      producoes: s.producoes.map((x) => (x.id === editando.id ? editando : x)),
+    }));
+    setEditando(null);
   }
 
   return (
-    <Card>
-      <div className="mb-4 grid gap-2 md:grid-cols-6">
-        <input className={`${inputCls} md:col-span-2`} placeholder="Título" value={titulo} onChange={(e) => setTitulo(e.target.value)} />
-        <select className={inputCls} value={tipo} onChange={(e) => setTipo(e.target.value as TipoProducao)}>
-          <option value="bibliografica">Bibliográfica</option>
-          <option value="ptt">PTT</option>
-          <option value="evento">Evento</option>
-        </select>
-        <select className={inputCls} value={classificacao} onChange={(e) => setClassificacao(e.target.value as Classificacao)}>
-          {["MB", "B", "R", "F", "TA1", "TA2", "TA3", "TA4"].map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
-        <select className={inputCls} value={docenteId} onChange={(e) => setDocenteId(e.target.value)}>
-          {state.docentes.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.nome}
-            </option>
-          ))}
-        </select>
-        <Button onClick={add}>Adicionar</Button>
-      </div>
-      <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-4">
-        <Field label="Ano">
-          <input type="number" className={inputCls} value={ano} onChange={(e) => setAno(Number(e.target.value))} />
-        </Field>
-        <Field label="Discente (opcional)">
-          <select className={inputCls} value={discenteId} onChange={(e) => setDiscenteId(e.target.value)}>
-            <option value="">—</option>
-            {state.discentes.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.nome}
-              </option>
-            ))}
-          </select>
-        </Field>
-      </div>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[700px] text-left text-sm">
-          <thead className="text-xs uppercase text-[#4d6b5e]">
-            <tr>
-              <th className="pb-2">Título</th>
-              <th className="pb-2">Tipo</th>
-              <th className="pb-2">Classe</th>
-              <th className="pb-2">Ano</th>
-              <th className="pb-2">Coautores DP</th>
-              <th className="pb-2" />
-            </tr>
-          </thead>
-          <tbody>
-            {state.producoes.map((p) => (
-              <tr key={p.id} className="border-t border-[#e6eee9]">
-                <td className="py-2">{p.titulo}</td>
-                <td>{p.tipo}</td>
-                <td>{p.classificacao}</td>
-                <td>{p.ano}</td>
-                <td>{p.docenteIds.length}</td>
-                <td>
-                  <button
-                    className="text-xs text-red-600"
-                    onClick={() => setState((s) => ({ ...s, producoes: s.producoes.filter((x) => x.id !== p.id) }))}
-                  >
-                    excluir
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </Card>
+    <div className="space-y-3">
+      <p className="text-sm text-[#4d6b5e]">
+        Produção de cada docente em formato APA. Botão I/O seleciona o item para as
+        4 melhores do docente (2.4): máximo 4 por docente, máximo 2 docentes por
+        produção, composição mínima de 1 PTT + 2 bibliográficas.
+      </p>
+      {aviso ? <p className="text-sm font-medium text-red-700">{aviso}</p> : null}
+      {state.docentes.map((d) => {
+        const prods = state.producoes
+          .filter((p) => p.docenteIds.includes(d.id))
+          .sort((a, b) => b.ano - a.ano || a.titulo.localeCompare(b.titulo));
+        const sel = selecionadasDe(d.id);
+        const ptt = sel.filter((p) => p.tipo === "ptt").length;
+        const bib = sel.filter((p) => p.tipo === "bibliografica").length;
+        const composicaoOk = sel.length === 0 || (ptt >= 1 && bib >= 2);
+        return (
+          <Card key={d.id}>
+            <details>
+              <summary className="cursor-pointer font-semibold">
+                {d.nome}{" "}
+                <span className="text-sm font-normal text-[#4d6b5e]">
+                  · {prods.length} produções · selecionadas {sel.length}/4
+                  {sel.length ? ` (PTT ${ptt} · bibliográficas ${bib})` : ""}
+                  {!composicaoOk ? " · ⚠ falta 1 PTT + 2 bibliográficas" : ""}
+                </span>
+              </summary>
+              <div className="mt-3 space-y-2">
+                {prods.length === 0 ? (
+                  <p className="text-sm text-[#4d6b5e]">Nenhuma produção cadastrada.</p>
+                ) : (
+                  prods.map((p) => {
+                    const ligada = (p.selecionadaPor ?? []).includes(d.id);
+                    return (
+                      <div key={p.id} className="flex items-start gap-3 border-b border-[#e6eee9] pb-2">
+                        <button
+                          aria-label={ligada ? "Desligar seleção" : "Ligar seleção"}
+                          title={ligada ? "Selecionada para as 4 melhores" : "Selecionar para as 4 melhores"}
+                          onClick={() => alternar(p, d.id)}
+                          className={`mt-0.5 shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                            ligada ? "bg-[#0b3d2e] text-white" : "bg-white text-[#4d6b5e] ring-1 ring-[#d7e3dc]"
+                          }`}
+                        >
+                          {ligada ? "I" : "O"}
+                        </button>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm">{apa(p, nomes)}</p>
+                          <p className="text-xs text-[#4d6b5e]">
+                            {p.tipo} · {p.classificacao} · aproveitada por {(p.selecionadaPor ?? []).length}/2 docentes
+                          </p>
+                          {editando?.id === p.id ? (
+                            <div className="mt-2 grid gap-2 md:grid-cols-2">
+                              <Field label="Autores (APA)">
+                                <input className={inputCls} value={editando.autores ?? ""} onChange={(e) => setEditando({ ...editando, autores: e.target.value })} />
+                              </Field>
+                              <Field label="Ano">
+                                <input type="number" className={inputCls} value={editando.ano} onChange={(e) => setEditando({ ...editando, ano: Number(e.target.value) })} />
+                              </Field>
+                              <Field label="Título">
+                                <input className={inputCls} value={editando.titulo} onChange={(e) => setEditando({ ...editando, titulo: e.target.value })} />
+                              </Field>
+                              <Field label="Veículo (periódico/evento/editora)">
+                                <input className={inputCls} value={editando.veiculo ?? ""} onChange={(e) => setEditando({ ...editando, veiculo: e.target.value })} />
+                              </Field>
+                              <Field label="DOI">
+                                <input className={inputCls} value={editando.doi ?? ""} onChange={(e) => setEditando({ ...editando, doi: e.target.value })} />
+                              </Field>
+                              <Field label="Tipo">
+                                <select className={inputCls} value={editando.tipo} onChange={(e) => setEditando({ ...editando, tipo: e.target.value as TipoProducao })}>
+                                  <option value="bibliografica">Bibliográfica</option>
+                                  <option value="ptt">PTT</option>
+                                  <option value="evento">Evento</option>
+                                </select>
+                              </Field>
+                              <Field label="Classe">
+                                <select className={inputCls} value={editando.classificacao} onChange={(e) => setEditando({ ...editando, classificacao: e.target.value as Classificacao })}>
+                                  {["MB", "B", "R", "F", "TA1", "TA2", "TA3", "TA4"].map((c) => (
+                                    <option key={c}>{c}</option>
+                                  ))}
+                                </select>
+                              </Field>
+                              <div className="flex items-end gap-2">
+                                <Button onClick={salvarEdicao}>Salvar correção</Button>
+                                <button className="text-sm underline" onClick={() => setEditando(null)}>Cancelar</button>
+                              </div>
+                            </div>
+                          ) : null}
+                        </div>
+                        <button className="shrink-0 text-xs text-[#0b3d2e] underline" onClick={() => setEditando(p)}>
+                          corrigir
+                        </button>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </details>
+          </Card>
+        );
+      })}
+    </div>
   );
 }
-
 
 function ImpactoPanel() {
   const { state, setState } = useAppData();
