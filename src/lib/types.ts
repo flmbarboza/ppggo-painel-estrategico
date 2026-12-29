@@ -64,6 +64,13 @@ export interface Producao {
   discenteIds: string[];
   egressoIds: string[];
   entreMelhores10: boolean;
+  autores?: string;
+  veiculo?: string;
+  doi?: string;
+  // Docentes que selecionaram esta produção para suas 4 melhores (2.4).
+  // Restrições da ficha: máx. 4 por docente, máx. 2 docentes por produção,
+  // composição mínima de 1 PTT + 2 bibliográficas.
+  selecionadaPor?: string[];
 }
 
 export interface Autoavaliacao {

@@ -94,8 +94,13 @@ export function calcularScore(state: AppState): ProgramaScore {
 
   const n = state.config.nMelhoresProdutos;
   const mediasDp = permanentes.map((dp) => {
-    const prods = state.producoes
-      .filter((p) => p.docenteIds.includes(dp.id))
+    const selecionadas = state.producoes.filter((p) =>
+      (p.selecionadaPor ?? []).includes(dp.id),
+    );
+    const base = selecionadas.length
+      ? selecionadas
+      : state.producoes.filter((p) => p.docenteIds.includes(dp.id));
+    const prods = base
       .map((p) => pontos(p.classificacao))
       .sort((a, b) => b - a)
       .slice(0, n);
@@ -114,7 +119,9 @@ export function calcularScore(state: AppState): ProgramaScore {
     const bib = prods.filter((p) => p.tipo === "bibliografica").length;
     return ptt < 1 || bib < 2;
   }).length;
-  const infracoesDp = state.producoes.filter((p) => p.docenteIds.length > 2).length;
+  const infracoesDp = state.producoes.filter(
+    (p) => (p.selecionadaPor ?? []).length > 2,
+  ).length;
   const item24 = clamp(
     escalaMeta(mediaNMelhores, Math.max(state.config.medianaArea, 1)) * 0.55 +
       pctMediana * 0.45 -
