@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useAppData } from "@/context/AppDataContext";
+import { Apa } from "@/components/Apa";
 import { Badge, Button, Card, Field, inputCls } from "@/components/ui";
 import type { Classificacao, Producao, TipoProducao } from "@/lib/types";
 import { PONTOS_QUALIS } from "@/lib/constants";
@@ -22,13 +23,6 @@ function Meta({ rotulo, valor }: { rotulo: string; valor: React.ReactNode }) {
       <p className="text-sm text-[#12231c]">{valor}</p>
     </div>
   );
-}
-
-function apa(p: Producao, nomes: Map<string, string>) {
-  const autores = p.autores?.trim() || p.docenteIds.map((id) => nomes.get(id) ?? id).join(", ");
-  const veiculo = p.veiculo?.trim() ? ` ${p.veiculo.trim()}.` : "";
-  const doi = p.doi?.trim() ? ` https://doi.org/${p.doi.trim().replace(/^https?:\/\/doi\.org\//, "")}` : "";
-  return `${autores} (${p.ano}). ${p.titulo}.${veiculo}${doi}`;
 }
 
 export default function DetalhesPage() {
@@ -191,7 +185,7 @@ export default function DetalhesPage() {
                               {ligada ? "I" : "O"}
                             </button>
                             <div className="min-w-0 flex-1">
-                              <p className="text-sm">{apa(p, nomes)}</p>
+                              <p className="text-sm"><Apa p={p} nomes={nomes} destaqueId={d.id} /></p>
                               <p className="text-xs text-[#4d6b5e]">
                                 {p.tipo} · {p.classificacao} · {PONTOS_QUALIS[p.classificacao]} pts · aproveitada por {(p.selecionadaPor ?? []).length}/2 docentes
                               </p>
@@ -212,7 +206,16 @@ export default function DetalhesPage() {
                                   <Field label="DOI">
                                     <input className={inputCls} value={editando.doi ?? ""} onChange={(e) => setEditando({ ...editando, doi: e.target.value })} />
                                   </Field>
-                                  <Field label="Tipo">
+                                  <Field label="Volume">
+                                <input className={inputCls} value={editando.volume ?? ""} onChange={(e) => setEditando({ ...editando, volume: e.target.value })} />
+                              </Field>
+                              <Field label="Número">
+                                <input className={inputCls} value={editando.numero ?? ""} onChange={(e) => setEditando({ ...editando, numero: e.target.value })} />
+                              </Field>
+                              <Field label="Páginas">
+                                <input className={inputCls} value={editando.paginas ?? ""} onChange={(e) => setEditando({ ...editando, paginas: e.target.value })} />
+                              </Field>
+                              <Field label="Tipo">
                                     <select className={inputCls} value={editando.tipo} onChange={(e) => setEditando({ ...editando, tipo: e.target.value as TipoProducao })}>
                                       <option value="bibliografica">Bibliográfica</option>
                                       <option value="ptt">PTT</option>
@@ -255,7 +258,7 @@ export default function DetalhesPage() {
             {producoes.map((p) => (
               <li key={p.id} className="py-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm text-[#12231c]">{apa(p, nomes)}</span>
+                  <span className="text-sm text-[#12231c]"><Apa p={p} nomes={nomes} /></span>
                   <Badge tone={p.tipo === "ptt" ? "gold" : "green"}>{p.tipo}</Badge>
                   <Badge>
                     {p.classificacao} · {PONTOS_QUALIS[p.classificacao]} pts

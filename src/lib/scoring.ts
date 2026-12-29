@@ -352,10 +352,10 @@ export function calcularAlertas(state: AppState): Alerta[] {
     comissao: "CPECI",
   });
 
-  const excessoGrad = state.docentes.filter((d) => d.cargaGraduacaoAno > 300);
+  const excessoGrad = state.docentes.filter((d) => !d.chgNaoSeAplica && d.cargaGraduacaoAno > 300);
   alertas.push({
     id: "ch-grad",
-    titulo: "Carga horária na graduação",
+    titulo: "CHG — carga horária na graduação",
     descricao:
       excessoGrad.length === 0
         ? "Nenhum docente acima de 300h/ano na graduação"

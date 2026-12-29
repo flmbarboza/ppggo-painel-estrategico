@@ -21,6 +21,8 @@ export interface Docente {
   categoria: CategoriaDocente;
   linha: string;
   cargaGraduacaoAno: number;
+  // CHG não se aplica / valor não importa para este docente (check editável).
+  chgNaoSeAplica?: boolean;
   horasPpgQuadrienio: number;
   horasSemanaPpg: number;
   cargaEnsinoPpg: number;
@@ -67,6 +69,9 @@ export interface Producao {
   autores?: string;
   veiculo?: string;
   doi?: string;
+  volume?: string;
+  numero?: string;
+  paginas?: string;
   // Docentes que selecionaram esta produção para suas 4 melhores (2.4).
   // Restrições da ficha: máx. 4 por docente, máx. 2 docentes por produção,
   // composição mínima de 1 PTT + 2 bibliográficas.

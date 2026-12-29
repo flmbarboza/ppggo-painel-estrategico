@@ -1,30 +1,54 @@
 import { STORAGE_KEY } from "./constants";
-import { importWorkbook } from "./import-export";
 import { createSeed } from "./seed";
 import type { AppState } from "./types";
 
-export async function loadState(): Promise<AppState> {
-  const fallback = createSeed();
-  if (typeof window === "undefined") return fallback;
+// Base única: todas as páginas leem e escrevem o mesmo estado.
+// Ao publicar um lote novo (seed atualizado), as edições já feitas no
+// navegador são preservadas por id e os itens novos do seed entram.
+function mesclar<T extends { id: string }>(seed: T[], salvo: T[] | undefined): T[] {
+  if (!salvo?.length) return seed;
+  const porId = new Map(salvo.map((x) => [x.id, x]));
+  const base = seed.map((x) => ({ ...x, ...(porId.get(x.id) ?? {}) }));
+  const idsSeed = new Set(seed.map((x) => x.id));
+  return [...base, ...salvo.filter((x) => !idsSeed.has(x.id))];
+}
 
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
+function lerSalvo(): AppState | null {
+  const chaves = [STORAGE_KEY];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith("ppggo-painel-") && k !== STORAGE_KEY) chaves.push(k);
+  }
+  // versão mais recente primeiro
+  chaves.sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+  for (const k of chaves) {
+    try {
+      const raw = localStorage.getItem(k);
+      if (!raw) continue;
       const parsed = JSON.parse(raw) as AppState;
       if (parsed?.docentes && parsed?.config) return parsed;
+    } catch {
+      // ignora chave inválida
     }
-  } catch {
-    // ignora dados inválidos do localStorage e tenta fallback de arquivo estático
   }
+  return null;
+}
 
-  try {
-    const res = await fetch("/data/painel.xlsx");
-    if (!res.ok) return fallback;
-    const buffer = await res.arrayBuffer();
-    return importWorkbook(buffer, fallback);
-  } catch {
-    return fallback;
-  }
+export async function loadState(): Promise<AppState> {
+  const seed = createSeed();
+  if (typeof window === "undefined") return seed;
+  const salvo = lerSalvo();
+  if (!salvo) return seed;
+  return {
+    ...seed,
+    config: { ...seed.config, ...salvo.config, cenarioDoutorado: salvo.config.cenarioDoutorado },
+    docentes: mesclar(seed.docentes, salvo.docentes),
+    discentes: mesclar(seed.discentes, salvo.discentes),
+    producoes: mesclar(seed.producoes, salvo.producoes),
+    casosImpacto: mesclar(seed.casosImpacto, salvo.casosImpacto),
+    projetos: mesclar(seed.projetos, salvo.projetos),
+    autoavaliacao: { ...seed.autoavaliacao, ...salvo.autoavaliacao },
+  };
 }
 
 export function saveState(state: AppState) {
