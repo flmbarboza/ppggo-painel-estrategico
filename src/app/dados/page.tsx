@@ -219,10 +219,10 @@ export default function DadosPage() {
                 <Field label="Orientações ativas">
                   <input type="number" className={inputCls} value={editing.orientacoesAtivas} onChange={(e) => setEditing({ ...editing, orientacoesAtivas: Number(e.target.value) })} />
                 </Field>
-                <Field label="H-index Scopus">
+                <Field label="H Scopus (aprox. Semantic Scholar)">
                   <input type="number" className={inputCls} value={editing.hIndexScopus} onChange={(e) => setEditing({ ...editing, hIndexScopus: Number(e.target.value) })} />
                 </Field>
-                <Field label="H-SPELL">
+                <Field label="H SPELL (spell.org.br)">
                   <input type="number" className={inputCls} value={editing.hSpell} onChange={(e) => setEditing({ ...editing, hSpell: Number(e.target.value) })} />
                 </Field>
               </div>
