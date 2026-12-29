@@ -53,6 +53,14 @@ export default function DetalhesPage() {
       ),
     }));
   }
+  function excluirProducao(p: Producao) {
+    if (!window.confirm(`Excluir esta produção?\n\n${p.titulo}`)) return;
+    setState((s) => ({
+      ...s,
+      producoes: s.producoes.filter((x) => x.id !== p.id),
+      excluidas: [...(s.excluidas ?? []), p.id],
+    }));
+  }
   function salvarEdicao() {
     if (!editando) return;
     setState((s) => ({
@@ -236,9 +244,14 @@ export default function DetalhesPage() {
                                 </div>
                               ) : null}
                             </div>
-                            <button className="shrink-0 text-xs text-[#0b3d2e] underline" onClick={() => setEditando(p)}>
-                              corrigir
-                            </button>
+                            <span className="flex shrink-0 flex-col items-end gap-1">
+                              <button className="text-xs text-[#0b3d2e] underline" onClick={() => setEditando(p)}>
+                                corrigir
+                              </button>
+                              <button className="text-xs text-red-600 underline" onClick={() => excluirProducao(p)}>
+                                excluir
+                              </button>
+                            </span>
                           </div>
                         );
                       })

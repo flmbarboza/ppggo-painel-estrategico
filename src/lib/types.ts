@@ -131,6 +131,8 @@ export interface AppState {
   autoavaliacao: Autoavaliacao;
   casosImpacto: CasoImpacto[];
   projetos: ProjetoFinanciado[];
+  // ids excluídos pelo usuário: não voltam ao mesclar com o seed.
+  excluidas?: string[];
 }
 
 export interface ItemScore {
