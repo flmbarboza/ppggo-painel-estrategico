@@ -42,7 +42,11 @@ export async function loadState(): Promise<AppState> {
   return {
     ...seed,
     config: { ...seed.config, ...salvo.config, cenarioDoutorado: salvo.config.cenarioDoutorado },
-    docentes: mesclar(seed.docentes, salvo.docentes),
+    docentes: mesclar(seed.docentes, salvo.docentes).map((d) => {
+      const s = seed.docentes.find((x) => x.id === d.id);
+      // coleta automática nova não é apagada por zero antigo salvo
+      return s ? { ...d, hSpell: d.hSpell || s.hSpell, hIndexScopus: d.hIndexScopus || s.hIndexScopus } : d;
+    }),
     discentes: mesclar(seed.discentes, salvo.discentes),
     producoes: mesclar(seed.producoes, salvo.producoes).filter((x) => !(salvo.excluidas ?? []).includes(x.id)),
     excluidas: salvo.excluidas ?? [],

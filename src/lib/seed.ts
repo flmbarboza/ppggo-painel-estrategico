@@ -44,6 +44,50 @@ const DOCENTES: SeedDocente[] = [
   ["Rodrigo Miranda", "colaborador", AMBAS, "8287221667041691"],
 ];
 
+// H SPELL coletado automaticamente em spell.org.br/autores em 28/12/2026.
+// Cristiane Betanho, Vérica Paula e Rodrigo Miranda: perfil não localizado.
+const H_SPELL: Record<string, number> = {
+  "Antonio Sergio Torres Penedo": 3,
+  "Carla Bonato Marcolin": 3,
+  "Carlos Roberto Domingues": 4,
+  "Cintia Rodrigues de Oliveira": 7,
+  "Flavio Luiz de Moraes Barboza": 2,
+  "Jaluza Maria Lima Silva Borsatto": 3,
+  "Janaína Maria Bueno": 4,
+  "José Eduardo Ferreira Lopes": 1,
+  "Kárem Cristina de Sousa Ribeiro": 7,
+  "Luciana Carvalho": 3,
+  "Luciana Oranges Cezarino": 2,
+  "Márcio Lopes Pimenta": 3,
+  "Verônica Angélica Freitas de Paula": 2,
+  "Vinícius Silva Pereira": 4,
+  "Leonardo Caixeta de Castro Maia": 1,
+};
+
+// H aproximado via Semantic Scholar em 28/12/2026 (NÃO é o H Scopus oficial;
+// homônimos conferidos pelo nome; Luciana Carvalho ficou sem valor por ambiguidade).
+const H_SCOPUS_APROX: Record<string, number> = {
+  "Antonio Sergio Torres Penedo": 5,
+  "Carla Bonato Marcolin": 8,
+  "Carlos Roberto Domingues": 4,
+  "Cintia Rodrigues de Oliveira": 8,
+  "Cristiane Betanho": 3,
+  "Flavio Luiz de Moraes Barboza": 4,
+  "Jaluza Maria Lima Silva Borsatto": 7,
+  "Janaína Maria Bueno": 5,
+  "José Eduardo Ferreira Lopes": 4,
+  "Kárem Cristina de Sousa Ribeiro": 8,
+  "Luciana Oranges Cezarino": 17,
+  "Márcio Lopes Pimenta": 17,
+  "Vérica Marconi Freitas de Paula": 2,
+  "Verônica Angélica Freitas de Paula": 5,
+  "Vinícius Silva Pereira": 5,
+  "Leonardo Caixeta de Castro Maia": 2,
+  "Márcia Mitie Durante Maemura": 2,
+  "Peterson Elizandro Gandolfi": 4,
+  "Rodrigo Miranda": 12,
+};
+
 function slug(nome: string) {
   return nome
     .normalize("NFD")
@@ -65,8 +109,8 @@ export function createSeed(): AppState {
     cargaEnsinoPpg: 0,
     orientacoesAtivas: 0,
     projetoPci: false,
-    hIndexScopus: 0,
-    hSpell: 0,
+    hIndexScopus: H_SCOPUS_APROX[nome] ?? 0,
+    hSpell: H_SPELL[nome] ?? 0,
     captaRecursosExternos: false,
     bolsaProdutividade: false,
     acoesImpacto: false,
