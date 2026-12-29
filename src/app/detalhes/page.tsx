@@ -171,7 +171,7 @@ export default function DetalhesPage() {
                     <Meta rotulo="4 melhores (pontos oficiais)" valor={`${pontos4} de 32`} />
                     <Meta rotulo="Captação externa" valor={d.captaRecursosExternos ? "registrada" : "não registrada"} />
                     <Meta rotulo="Orientações ativas" valor={d.orientacoesAtivas || "não cadastrado"} />
-                    <Meta rotulo="H Scopus / H SPELL" valor={`${d.hIndexScopus || "—"} / ${d.hSpell || "—"}`} />
+                    <Meta rotulo="H Scopus (aprox.) / H SPELL" valor={`${d.hIndexScopus || "—"} / ${d.hSpell || "—"}`} />
                     {d.lattes ? (
                       <Meta rotulo="Currículo" valor={<a className="font-medium text-[#0b3d2e] underline" href={d.lattes} target="_blank" rel="noreferrer">Lattes</a>} />
                     ) : null}
