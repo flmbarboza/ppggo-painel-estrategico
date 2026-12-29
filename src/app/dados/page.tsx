@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { downloadCsvTemplate, exportWorkbook, importWorkbook } from "@/lib/import-export";
 import { uid } from "@/lib/constants";
 import { useAppData } from "@/context/AppDataContext";
+import { Apa } from "@/components/Apa";
 import { Badge, Button, Card, Field, inputCls } from "@/components/ui";
 import type { CasoImpacto, CategoriaDocente, Classificacao, Docente, Discente, Producao, TipoDiscente, TipoProducao } from "@/lib/types";
 
@@ -203,7 +204,7 @@ export default function DadosPage() {
                 </select>
               </Field>
               <div className="grid grid-cols-2 gap-2">
-                <Field label="CH graduação/ano">
+                <Field label="CHG¹ (h/ano)">
                   <input type="number" className={inputCls} value={editing.cargaGraduacaoAno} onChange={(e) => setEditing({ ...editing, cargaGraduacaoAno: Number(e.target.value) })} />
                 </Field>
                 <Field label="Horas PPG/quadriênio">
@@ -225,6 +226,11 @@ export default function DadosPage() {
                   <input type="number" className={inputCls} value={editing.hSpell} onChange={(e) => setEditing({ ...editing, hSpell: Number(e.target.value) })} />
                 </Field>
               </div>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={!!editing.chgNaoSeAplica} onChange={(e) => setEditing({ ...editing, chgNaoSeAplica: e.target.checked })} />
+                CHG¹ não se aplica (valor não importa)
+              </label>
+              <p className="text-xs text-[#4d6b5e]">¹ CHG = carga horária na graduação (h/ano). Teto da ficha: 300 h/ano, salvo quando marcado “não se aplica”.</p>
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={editing.projetoPci} onChange={(e) => setEditing({ ...editing, projetoPci: e.target.checked })} />
                 Projeto PCI (teto 9/10 orientações)
@@ -252,7 +258,7 @@ export default function DadosPage() {
                     <th className="pb-2">Nome</th>
                     <th className="pb-2">Cat.</th>
                     <th className="pb-2">Linha</th>
-                    <th className="pb-2">CH grad.</th>
+                    <th className="pb-2">CHG¹</th>
                     <th className="pb-2">h/sem</th>
                     <th className="pb-2">Ori.</th>
                     <th className="pb-2" />
@@ -266,7 +272,7 @@ export default function DadosPage() {
                         <Badge tone={d.categoria === "permanente" ? "green" : "neutral"}>{d.categoria}</Badge>
                       </td>
                       <td className="text-xs">{d.linha}</td>
-                      <td className={d.cargaGraduacaoAno > 300 ? "text-red-600" : ""}>{d.cargaGraduacaoAno}</td>
+                      <td className={!d.chgNaoSeAplica && d.cargaGraduacaoAno > 300 ? "text-red-600" : ""}>{d.chgNaoSeAplica ? "n/a" : d.cargaGraduacaoAno}</td>
                       <td>{d.horasSemanaPpg}</td>
                       <td>{d.orientacoesAtivas}</td>
                       <td className="space-x-2 whitespace-nowrap">
@@ -439,15 +445,6 @@ function DiscentesPanel() {
   );
 }
 
-function apa(p: Producao, nomes: Map<string, string>) {
-  const autores =
-    p.autores?.trim() ||
-    p.docenteIds.map((id) => nomes.get(id) ?? id).join(", ");
-  const veiculo = p.veiculo?.trim() ? ` ${p.veiculo.trim()}.` : "";
-  const doi = p.doi?.trim() ? ` https://doi.org/${p.doi.trim().replace(/^https?:\/\/doi\.org\//, "")}` : "";
-  return `${autores} (${p.ano}). ${p.titulo}.${veiculo}${doi}`;
-}
-
 function ProducoesPanel() {
   const { state, setState } = useAppData();
   const [editando, setEditando] = useState<Producao | null>(null);
@@ -542,7 +539,7 @@ function ProducoesPanel() {
                           {ligada ? "I" : "O"}
                         </button>
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm">{apa(p, nomes)}</p>
+                          <p className="text-sm"><Apa p={p} nomes={nomes} destaqueId={d.id} /></p>
                           <p className="text-xs text-[#4d6b5e]">
                             {p.tipo} · {p.classificacao} · aproveitada por {(p.selecionadaPor ?? []).length}/2 docentes
                           </p>
@@ -562,6 +559,15 @@ function ProducoesPanel() {
                               </Field>
                               <Field label="DOI">
                                 <input className={inputCls} value={editando.doi ?? ""} onChange={(e) => setEditando({ ...editando, doi: e.target.value })} />
+                              </Field>
+                              <Field label="Volume">
+                                <input className={inputCls} value={editando.volume ?? ""} onChange={(e) => setEditando({ ...editando, volume: e.target.value })} />
+                              </Field>
+                              <Field label="Número">
+                                <input className={inputCls} value={editando.numero ?? ""} onChange={(e) => setEditando({ ...editando, numero: e.target.value })} />
+                              </Field>
+                              <Field label="Páginas">
+                                <input className={inputCls} value={editando.paginas ?? ""} onChange={(e) => setEditando({ ...editando, paginas: e.target.value })} />
                               </Field>
                               <Field label="Tipo">
                                 <select className={inputCls} value={editando.tipo} onChange={(e) => setEditando({ ...editando, tipo: e.target.value as TipoProducao })}>
